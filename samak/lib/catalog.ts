@@ -1,4 +1,6 @@
 export const categories = ['Tout explorer','High-tech','Mode & accessoires','Maison & déco','Collection','Sport & outdoor','Art & culture'];
+export function applySiteCategories(list?:string[]){if(!list||!list.length)return;const next=['Tout explorer',...list.filter((c)=>c&&c!=='Tout explorer')];categories.splice(0,categories.length,...next);}
+
 export const photos = {
  headphones:'photo-1546435770-a3e426bf472b', camera:'photo-1516035069371-29a1b244cc32', sneakers:'photo-1542291026-7eec264c27ff', chair:'photo-1598300042247-d088f8ab3a91', watch:'photo-1524805444758-089113d48a6d', bag:'photo-1553062407-98eeb64c6a62', lamp:'photo-1507473885765-e6ed057f782c', vinyl:'photo-1539375665275-f9de415ef9ac', plant:'photo-1485955900006-10f4d324d411', bike:'photo-1485965120184-e220f721d03e', console:'photo-1606144042614-b2417e99c4e3', glasses:'photo-1511499767150-a48a237f0083', keyboard:'photo-1587829741301-dc798b83add3', book:'photo-1544947950-fa07a98d237f', shoe:'photo-1600269452121-4f2416e55c28', phone:'photo-1511707171634-5f897ff02aa9', speaker:'photo-1608043152269-423dbba4e7e1', vase:'photo-1578500494198-246f612d3b3d', tennis:'photo-1622279457486-62dcc4a431d6', jacket:'photo-1551028719-00167b16eac5', coffee:'photo-1517668808822-9ebb02f2a0e6'
 };

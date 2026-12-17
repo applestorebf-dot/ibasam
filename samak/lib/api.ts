@@ -31,10 +31,10 @@ export async function handleApi(req:Request,env:Env):Promise<Response> {
   return json({ok:true});
  }
  try {
-  if(req.method!=='GET'&&req.method!=='POST') return json({error:'Méthode non autorisée'},405);
-  if(req.method==='POST') {
+  if(req.method!=='GET'&&req.method!=='POST'&&req.method!=='PUT'&&req.method!=='PATCH'&&req.method!=='DELETE') return json({error:'Méthode non autorisée'},405);
+  if(req.method!=='GET') {
    const origin=req.headers.get('origin');if(origin&&new URL(origin).host!==url.host) fail('Origine non autoris\u00e9e',403);
-   if(!req.headers.get('content-type')?.includes('application/json')) fail('Format JSON requis',415);
+   if(req.method!=='DELETE'&&!req.headers.get('content-type')?.includes('application/json')) fail('Format JSON requis',415);
    const ip=req.headers.get('cf-connecting-ip')??'local';const bucket=Math.floor(now()/60000);const rate=await q('INSERT INTO rate_limits(id,count,expires) VALUES(?,1,?) ON CONFLICT(id) DO UPDATE SET count=count+1 RETURNING count',`${ip}:${bucket}`,now()+120000).first<{count:number}>();if((rate?.count??0)>120) fail('Trop de demandes. Réessayez dans une minute.',429);
    await q('DELETE FROM rate_limits WHERE expires<?',now()).run();
   }
@@ -44,13 +44,15 @@ export async function handleApi(req:Request,env:Env):Promise<Response> {
   const seller=()=>{const u=auth();if(!['seller','admin'].includes(u.role)) fail('Espace réservé aux vendeurs.',403);return u;};
   const admin=()=>{const u=auth();if(!['admin','moderator'].includes(u.role)) fail('Accès administration interdit.',403);return u;};
   const login=async(u:Row)=>{const token=id()+id();await q('INSERT INTO sessions VALUES(?,?,?)',token,u.id,now()+7*86400000).run();return json({user:publicUser(u)},200,{'Set-Cookie':`samak_session=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=604800${url.protocol==='https:'?'; Secure':''}`});};
-  const raw=req.method==='POST'?await req.text():'';if(raw.length>250000) fail('Contenu trop volumineux',413);
+  const raw=(req.method==='POST'||req.method==='PUT'||req.method==='PATCH')?await req.text():'';if(raw.length>250000) fail('Contenu trop volumineux',413);
   const body=raw?JSON.parse(raw):{};
+  if(path==='settings'&&req.method==='GET') {const rows=await all('SELECT key,value FROM site_settings');const s:Record<string,string>={};rows.forEach((r:Row)=>s[r.key]=r.value);return json({settings:s});}
+  if(path==='admin/settings'&&req.method==='PUT') {const u=admin();const b=(body||{}) as Record<string,unknown>;const allow=['site_name','tagline','hero_title','hero_subtitle','announcement','categories','primary_color','logo_url','footer_text'];const ops:any[]=[];for(const k of allow){if(typeof b[k]==='string')ops.push(q('INSERT INTO site_settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',k,(b[k] as string).slice(0,2000)));}if(!ops.length)fail('Aucune donn\u00e9e \u00e0 enregistrer.');await db.batch([...ops,audit(u.id,'settings_updated','site')]);const rows=await all('SELECT key,value FROM site_settings');const st2:Record<string,string>={};rows.forEach((r:Row)=>st2[r.key]=r.value);return json({ok:true,settings:st2});}
   if(path==='bootstrap'&&req.method==='GET') {
    await seed(db);
    const products=await all("SELECT p.*,u.shop,(SELECT COUNT(*) FROM bids b WHERE b.product_id=p.id) AS bid_count FROM products p JOIN users u ON u.id=p.seller_id WHERE p.status='active' ORDER BY p.created DESC");
    const shops=await all("SELECT u.id,u.name,u.shop,COUNT(p.id) AS count FROM users u JOIN products p ON p.seller_id=u.id WHERE u.role='seller' GROUP BY u.id");
-   return json({products,shops,user:publicUser(user),demo,payment:demo?'demo':pay?'online':'none',whatsapp:env.WHATSAPP_NUMBER||null,serverTime:now(),favorites:user?(await all('SELECT product_id FROM favorites WHERE user_id=?',user.id)).map(x=>x.product_id):[],cart:user?await all('SELECT product_id,quantity FROM cart WHERE user_id=?',user.id):[],notifications:user?await all('SELECT * FROM notifications WHERE user_id=? ORDER BY created DESC LIMIT 30',user.id):[]});
+   const sRows=await all('SELECT key,value FROM site_settings');const settings:Record<string,string>={};sRows.forEach((r:Row)=>settings[r.key]=r.value);const cats=(settings.categories||'').split(',').map((c:string)=>c.trim()).filter(Boolean);return json({products,shops,user:publicUser(user),demo,payment:demo?'demo':pay?'online':'none',whatsapp:env.WHATSAPP_NUMBER||null,settings,categories:cats.length?['Tout explorer',...cats]:undefined,serverTime:now(),favorites:user?(await all('SELECT product_id FROM favorites WHERE user_id=?',user.id)).map(x=>x.product_id):[],cart:user?await all('SELECT product_id,quantity FROM cart WHERE user_id=?',user.id):[],notifications:user?await all('SELECT * FROM notifications WHERE user_id=? ORDER BY created DESC LIMIT 30',user.id):[]});
   }
   if(path==='auth/demo'&&req.method==='POST') {
    if(!demo) fail('Comptes de démonstration désactivés.',403);await seed(db);

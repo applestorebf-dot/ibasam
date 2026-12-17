@@ -17,3 +17,5 @@ footer{background:#121325;color:#fff;position:relative;overflow:hidden}footer:be
 .wa-float{position:fixed;right:18px;bottom:18px;z-index:60;display:flex;align-items:center;gap:8px;background:#25D366;color:#fff;border-radius:999px;padding:13px 18px;font-weight:700;font-size:14px;box-shadow:0 14px 34px rgba(0,0,0,.28);text-decoration:none;transition:transform .15s ease}
 .wa-float:hover{transform:translateY(-2px)}
 @media(max-width:640px){.wa-float span{display:none}.wa-float{padding:15px}}
+
+.announcement{background:#111827;color:#fff;text-align:center;padding:9px 16px;font-size:.88rem;font-weight:600;letter-spacing:.02em}

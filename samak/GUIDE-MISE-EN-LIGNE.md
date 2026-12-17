@@ -387,3 +387,20 @@ En attente de paiement → Payée → En livraison → Livrée
 4. **Lancer l'installation** : bouton « Lancer l'installation » (connecte Cloudflare, crée la base D1).
 5. **Lancer le programme** : bouton « Lancer le programme » (reste à jour avec vous).
 6. **Le programme** : reste ouvert pour rester synchro avec vous et votre permission.
+
+## 33. Plugin WordPress « SAMAK — Gestion du site » (v1)
+
+Gérez le **contenu du site** (textes, couleurs, catégories, logo) depuis votre tableau de bord WordPress.
+
+1. **Installer l'extension** : WordPress → *Extensions* → *Ajouter* → *Téléverser l'extension* →
+   choisir `wordpress-plugin/samak-wp.zip` (fourni dans le ZIP) → *Installer maintenant* → *Activer*.
+   (Sinon : copier le dossier `wordpress-plugin/samak-wp.php` dans `wp-content/plugins/`.)
+2. **Connecter le site** : menu *SAMAK* → *Réglages* → adresse du site SAMAK (ex. `https://www.votre-domaine.bf`),
+   e-mail + mot de passe d'un compte **administrateur SAMAK** → *Tester la connexion et enregistrer*.
+3. **Gérer le contenu** : menu *SAMAK* → *Contenu du site* → modifier le nom du site, le slogan,
+   le titre et le texte d'accueil, le bandeau d'annonce, les catégories (séparées par des virgules),
+   la couleur principale, l'URL du logo, le texte de pied de page → *Enregistrer sur le site*.
+4. Les changements sont **immédiats** sur le site SAMAK (rechargez la page).
+
+> Cette v1 gère le contenu. La gestion des produits, commandes et comptes depuis WordPress
+> est l'étape suivante de la feuille de route (même principe : le plugin pilote l'API SAMAK).
