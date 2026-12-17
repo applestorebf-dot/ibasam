@@ -15,7 +15,7 @@
 | # | Élément | Statut |
 |---|---------|--------|
 | 1 | Numéro WhatsApp | ✅ Reçu — 226 58 45 16 80 |
-| 2 | Jeton GitHub (fine-grained, Contents Read/Write) | ⏳ |
+| 2 | Jeton GitHub (fine-grained, Contents Read/Write) | ✅ Reçu — code poussé sur GitHub |
 | 3 | Jeton API Cloudflare (Workers Edit) | ⏳ |
 | 4 | Mot de passe administrateur (à inventer, 12 caractères ou +) | ⏳ |
 | 5 | Clés CinetPay (APIKEY + SITE_ID) | ⏳ — peut attendre : le site démarre en mode démo sans elles |
