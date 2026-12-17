@@ -1,0 +1,1 @@
+export default function NotFound(){return <main style={{padding:'100px 24px',textAlign:'center'}}><span className="eyebrow">SAMAK / 404</span><h1>Cette trouvaille nous échappe.</h1><p>La page demandée n’existe pas ou a changé d’adresse.</p><a href="/" className="button">Retrouver les belles trouvailles</a></main>;}
