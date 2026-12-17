@@ -47,6 +47,7 @@
   relié au domaine par un simple réglage (§ 12).
 
 ### ② Votre numéro WhatsApp (business de préférence)
+> ✅ **Reçu et configuré : 226 58 45 16 80**
 - Format international sans `+`, ex. `22670000000`.
 - Ce numéro apparaît dans les boutons WhatsApp du site.
 - Conseil : **WhatsApp Business** (gratuit) : messages d'accueil, catalogue…
@@ -157,7 +158,7 @@ npm run deploy              # mettre en ligne (après connexion Cloudflare)
 
 1. Créer la base D1 (gratuite) et noter son **database_id**.
 2. Copier ce `database_id` dans `samak/vite.config.ts` (près de `database_id: "local-samak"`).
-3. Appliquer la base : `wrangler d1 execute samak-db --remote --file=drizzle/0000_samak.sql`.
+3. Appliquer la base : `wrangler d1 execute samak-db --remote --file=drizzle/0000_samak.sql` **puis** `wrangler d1 execute samak-db --remote --file=drizzle/0001_site_settings.sql`.
 4. Créer les secrets :
    - `wrangler secret put ADMIN_PASSWORD` (coller le mot de passe admin).
    - `wrangler secret put WHATSAPP_NUMBER` (ex. `22670000000`).
