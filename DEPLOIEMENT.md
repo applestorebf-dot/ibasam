@@ -16,11 +16,16 @@
 |---|---------|--------|
 | 1 | Numéro WhatsApp | ✅ Reçu — 226 58 45 16 80 |
 | 2 | Jeton GitHub (fine-grained, Contents Read/Write) | ✅ Reçu — code poussé sur GitHub |
-| 3 | Jeton API Cloudflare (Workers Edit) | ⏳ |
+| 3 | Jeton API Cloudflare | ✅ Reçu — ⚠️ ajouter la permission **Workers D1 : Edit** (voir ci-dessous) |
 | 4 | Mot de passe administrateur (à inventer, 12 caractères ou +) | ⏳ |
 | 5 | Clés CinetPay (APIKEY + SITE_ID) | ⏳ — peut attendre : le site démarre en mode démo sans elles |
 
-## 🚀 Dès réception — ce qui sera fait (≈ 20 minutes)
+## 🚀 Prêt à démarrer — `bash deploiement.sh` (≈ 3 minutes)
+Un script automatise toute la mise en ligne (création de la base, migrations, publication,
+numéro WhatsApp configuré). Quand le jeton est complété + le mot de passe admin envoyé :
+je le lance et le site est en ligne.
+
+## 🚀 Détail de ce qui sera fait
 
 1. Création de la base D1 Cloudflare (gratuite) + récupération du `database_id`
 2. Application des deux migrations SQL
@@ -49,6 +54,13 @@
 4. Permissions : **Account / Cloudflare Workers / Edit** et **Account / Account Settings / Read**.
 5. Account Resources : *Include* → votre compte — TTL : 90 jours.
 6. **Continue to summary** → **Create Token** → copiez-le et collez-le dans la conversation.
+
+### ⚠️ Compléter le jeton Cloudflare (2 minutes)
+Le jeton reçu sait déployer le site mais il lui manque la permission de la base de données :
+1. dash.cloudflare.com → **My Profile** → **API Tokens**
+2. Sur « SAMAK deploiement » → **Edit**
+3. *Permissions* → **Add** → **Account / Workers D1 / Edit**
+4. **Continue to summary** → **Save** — le jeton reste le même, inutile de le renvoyer !
 
 ### Mot de passe administrateur
 Inventez-en un (12 caractères ou plus) et envoyez-le-moi : c'est votre clé d'administration
