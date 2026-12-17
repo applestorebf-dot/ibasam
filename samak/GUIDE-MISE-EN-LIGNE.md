@@ -388,19 +388,37 @@ En attente de paiement → Payée → En livraison → Livrée
 5. **Lancer le programme** : bouton « Lancer le programme » (reste à jour avec vous).
 6. **Le programme** : reste ouvert pour rester synchro avec vous et votre permission.
 
-## 33. Plugin WordPress « SAMAK — Gestion du site » (v1)
+## 33. Plugin WordPress « SAMAK — Gestion du site » (v2)
 
-Gérez le **contenu du site** (textes, couleurs, catégories, logo) depuis votre tableau de bord WordPress.
+Gérez votre site SAMAK **entièrement depuis WordPress** : contenu, produits, commandes Orange Money
+et comptes utilisateurs.
 
-1. **Installer l'extension** : WordPress → *Extensions* → *Ajouter* → *Téléverser l'extension* →
-   choisir `wordpress-plugin/samak-wp.zip` (fourni dans le ZIP) → *Installer maintenant* → *Activer*.
-   (Sinon : copier le dossier `wordpress-plugin/samak-wp.php` dans `wp-content/plugins/`.)
-2. **Connecter le site** : menu *SAMAK* → *Réglages* → adresse du site SAMAK (ex. `https://www.votre-domaine.bf`),
+### Installation (une seule fois)
+1. WordPress → *Extensions* → *Ajouter* → *Téléverser l'extension* → choisir `wordpress-plugin/samak-wp.zip`
+   → *Installer maintenant* → *Activer*. (Sinon : copier `samak-wp.php` dans `wp-content/plugins/`.)
+2. Menu *SAMAK* → *Réglages* : adresse du site SAMAK (ex. `https://www.votre-domaine.bf`),
    e-mail + mot de passe d'un compte **administrateur SAMAK** → *Tester la connexion et enregistrer*.
-3. **Gérer le contenu** : menu *SAMAK* → *Contenu du site* → modifier le nom du site, le slogan,
-   le titre et le texte d'accueil, le bandeau d'annonce, les catégories (séparées par des virgules),
-   la couleur principale, l'URL du logo, le texte de pied de page → *Enregistrer sur le site*.
-4. Les changements sont **immédiats** sur le site SAMAK (rechargez la page).
 
-> Cette v1 gère le contenu. La gestion des produits, commandes et comptes depuis WordPress
-> est l'étape suivante de la feuille de route (même principe : le plugin pilote l'API SAMAK).
+### Les 5 pages du menu SAMAK
+| Page | Ce que vous y faites |
+|---|---|
+| **Contenu du site** | Nom, slogan, titre/texte d'accueil, bandeau, catégories, couleur, logo, pied de page |
+| **Produits** | Créer (avec boutique), modifier, suspendre/activer, retirer — tout le catalogue |
+| **Commandes** | Suivre les paiements Orange Money, renvoyer le lien de paiement, marquer « En livraison » (avec numéro du livreur) puis « Livrée », annuler, rembourser |
+| **Comptes** | Créer des comptes (acheteur/vendeur/modérateur/admin), changer les rôles, afficher le badge « Vérifié » |
+| **Réglages** | Connecter le plugin au site SAMAK |
+
+Les changements sont **immédiats** sur le site (rechargez la page pour les voir).
+
+### Cycle de vie des commandes (rappel)
+```
+En attente de paiement → Payée → En livraison → Livrée
+        ↓                    ↓
+   Échec du paiement      Annulée (stock remis en vente)
+```
+
+### Notes de sécurité
+- Le plugin utilise l'API officielle du site avec un compte administrateur — aucune base de données
+  partagée, tout passe par les mêmes contrôles (rôles, journal d'audit, contrôle d'origine).
+- Un administrateur ne peut pas rétrograder son propre compte.
+- Conservez vos identifiants dans *Réglages* ; ils ne sont visibles que par les administrateurs WordPress.
