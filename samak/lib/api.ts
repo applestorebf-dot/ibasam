@@ -33,7 +33,7 @@ export async function handleApi(req:Request,env:Env):Promise<Response> {
  try {
   if(req.method!=='GET'&&req.method!=='POST'&&req.method!=='PUT'&&req.method!=='PATCH'&&req.method!=='DELETE') return json({error:'Méthode non autorisée'},405);
   if(req.method!=='GET') {
-   const origin=req.headers.get('origin');if(origin&&new URL(origin).host!==url.host) fail('Origine non autoris\u00e9e',403);
+   const origin=req.headers.get('origin');if(origin&&origin!=='null'){let oh:string|null=null;try{oh=new URL(origin).host}catch{}if(oh!==url.host)fail('Origine non autoris\u00e9e',403);}
    if(req.method!=='DELETE'&&!req.headers.get('content-type')?.includes('application/json')) fail('Format JSON requis',415);
    const ip=req.headers.get('cf-connecting-ip')??'local';const bucket=Math.floor(now()/60000);const rate=await q('INSERT INTO rate_limits(id,count,expires) VALUES(?,1,?) ON CONFLICT(id) DO UPDATE SET count=count+1 RETURNING count',`${ip}:${bucket}`,now()+120000).first<{count:number}>();if((rate?.count??0)>120) fail('Trop de demandes. Réessayez dans une minute.',429);
    await q('DELETE FROM rate_limits WHERE expires<?',now()).run();
@@ -61,13 +61,13 @@ export async function handleApi(req:Request,env:Env):Promise<Response> {
    return login((await one('SELECT * FROM users WHERE id=?',role==='admin'?'demo-admin':'seller-tech'))!);
   }
   if(path==='auth/register'&&req.method==='POST') {
-   const b=z.object({name:str,email:z.string().email().max(200),password:z.string().min(10).max(128),seller:z.boolean().optional(),shop:str.optional()}).parse(body);const uid=id(),salt=id();
+   const b=z.object({name:str,email:z.string().email('Adresse e-mail invalide.').max(200),password:z.string().min(10,'Le mot de passe doit contenir au moins 10 caractères.').max(128,'Mot de passe trop long.'),seller:z.boolean().optional(),shop:str.optional()}).parse(body);const uid=id(),salt=id();
    if(await one('SELECT id FROM users WHERE email=?',b.email.toLowerCase()))fail('Cette adresse est déjà utilisée.');
    await q('INSERT INTO users(id,email,name,password,role,shop,created) VALUES(?,?,?,?,?,?,?)',uid,b.email.toLowerCase(),b.name,`${salt}:${await hash(b.password,salt)}`,b.seller?'seller':'buyer',b.seller?(b.shop??b.name):null,now()).run();
    return login((await one('SELECT * FROM users WHERE id=?',uid))!);
   }
   if(path==='auth/login'&&req.method==='POST') {
-   const b=z.object({email:z.string().email(),password:z.string().max(128)}).parse(body),u=await one('SELECT * FROM users WHERE email=?',b.email.toLowerCase());
+   const b=z.object({email:z.string().email('Adresse e-mail invalide.'),password:z.string().max(128)}).parse(body),u=await one('SELECT * FROM users WHERE email=?',b.email.toLowerCase());
    if(!u?.password)fail('Adresse ou mot de passe incorrect.',401);const [salt,expected]=u!.password.split(':');if(await hash(b.password,salt)!==expected)fail('Adresse ou mot de passe incorrect.',401);return login(u!);
   }
   if(path==='auth/logout'&&req.method==='POST') {if(cookie)await q('DELETE FROM sessions WHERE id=?',cookie).run();return json({ok:true},200,{'Set-Cookie':'samak_session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0'});}
