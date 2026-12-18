@@ -45,11 +45,16 @@ echo "— 3. Compilation —"
 npm run build 2>&1 | grep -E "Build complete|Build failed" || true
 
 echo "— 4. Application des migrations (base en ligne) —"
-$WR d1 execute samak-db --remote --config dist/server/wrangler.json --file ../drizzle/0000_samak.sql 2>&1 | tail -1
-$WR d1 execute samak-db --remote --config dist/server/wrangler.json --file ../drizzle/0001_site_settings.sql 2>&1 | tail -1
+HAS_USERS=$($WR d1 execute samak-db --remote --yes --config dist/server/wrangler.json --command "SELECT count(*) AS n FROM sqlite_master WHERE type='table' AND name='users'" 2>/dev/null | python3 -c "import sys,re;t=sys.stdin.read();m=re.search(r'\"n\":\s*(\d+)',t);print(m.group(1) if m else '0')")
+if [ "$HAS_USERS" = "0" ]; then
+  $WR d1 execute samak-db --remote --yes --config dist/server/wrangler.json --file drizzle/0000_samak.sql 2>&1 | tail -1
+else
+  echo "   (schéma déjà en place — étape ignorée)"
+fi
+$WR d1 execute samak-db --remote --yes --config dist/server/wrangler.json --file drizzle/0001_site_settings.sql 2>&1 | tail -1
 
 echo "— 5. Publication du site —"
-$WR deploy --config dist/server/wrangler.json 2>&1 | grep -E "https://|Deployed|Uploaded" | head -4
+$WR deploy --config dist/server/wrangler.json 2>&1 | grep -E "https://|Deployed|Uploaded|Success" || true
 
 echo "— 6. Configuration des secrets —"
 echo -n "$WHATSAPP_NUMBER" | $WR secret put WHATSAPP_NUMBER --config dist/server/wrangler.json >/dev/null 2>&1 && echo "   WHATSAPP_NUMBER ✓"

@@ -44,7 +44,7 @@ export default defineConfig(async () => {
         config: {
           main: "./worker/index.ts",
           compatibility_flags: ["nodejs_compat"],
-          d1_databases: [{ binding: "DB", database_name: "samak-local", database_id: "00000000-0000-4000-8000-000000000000" }],
+          d1_databases: [{ binding: "DB", database_name: "samak-db", database_id: "9911f65b-e245-4e67-9df8-eeb670c6db79" }],
         },
       }),
     ],
